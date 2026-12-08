@@ -1,0 +1,54 @@
+static int ArmResetCatch(void) {
+  int status;
+  int deadline;
+
+  if (JLINK_CORESIGHT_Configure("") < 0) {
+    JLINK_SYS_Report("SWD initialization failed while nRESET was asserted");
+    return -1;
+  }
+  if (JLINK_CORESIGHT_WriteDP(JLINK_CORESIGHT_DP_REG_ABORT, 0x1E) < 0 ||
+      JLINK_CORESIGHT_WriteDP(JLINK_CORESIGHT_DP_REG_SELECT, 0) < 0 ||
+      JLINK_CORESIGHT_WriteDP(JLINK_CORESIGHT_DP_REG_CTRL_STAT, 0x50000000) < 0) {
+    JLINK_SYS_Report("Could not request CoreSight debug and system power");
+    return -1;
+  }
+
+  // Wait for both debug and system power acknowledgements.
+  deadline = JLINK_GetTime() + 100;
+  do {
+    status = JLINK_CORESIGHT_ReadDP(JLINK_CORESIGHT_DP_REG_CTRL_STAT);
+    if (status == -1 || JLINK_GetTime() >= deadline) {
+      JLINK_SYS_Report("CoreSight debug and system power did not acknowledge");
+      return -1;
+    }
+  } while ((status & 0xA0000000) != 0xA0000000);
+
+  // Use AHB-AP 0 for 32-bit accesses. Enable debug and reset vector catch.
+  if (JLINK_CORESIGHT_WriteAP(JLINK_CORESIGHT_AP_REG_CTRL, 0x02000002) < 0 ||
+      JLINK_CORESIGHT_WriteAP(JLINK_CORESIGHT_AP_REG_ADDR, 0xE000EDF0) < 0 ||
+      JLINK_CORESIGHT_WriteAP(JLINK_CORESIGHT_AP_REG_DATA, 0xA05F0001) < 0 ||
+      JLINK_CORESIGHT_WriteAP(JLINK_CORESIGHT_AP_REG_ADDR, 0xE000EDFC) < 0 ||
+      JLINK_CORESIGHT_WriteAP(JLINK_CORESIGHT_AP_REG_DATA, 1) < 0 ||
+      JLINK_CORESIGHT_ReadDP(JLINK_CORESIGHT_DP_REG_RDBUF) == -1) {
+    JLINK_SYS_Report("Could not arm reset vector catch while nRESET was asserted");
+    return -1;
+  }
+  return 0;
+}
+
+int InitTarget(void) {
+  int result;
+
+  CPU = CORTEX_M0;
+  JLINK_SYS_Report("Asserting nRESET before SWD attach");
+  JLINK_TIF_ActivateTargetReset();
+  JLINK_SYS_Sleep(20);
+  result = ArmResetCatch();
+  JLINK_TIF_ReleaseTargetReset();
+  return result;
+}
+
+int SetupTarget(void) {
+  // Clear reset vector catch once Commander has attached.
+  return JLINK_MEM_WriteU32(0xE000EDFC, JLINK_MEM_ReadU32(0xE000EDFC) & ~1);
+}

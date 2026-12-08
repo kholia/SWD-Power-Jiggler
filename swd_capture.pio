@@ -1,0 +1,6 @@
+.program swd_capture
+.wrap_target
+    wait 0 pin 0
+    wait 1 pin 0 [15] ; Allow target-driven SWDIO to settle after the rising edge.
+    in pins, 2     ; SWCLK at IN_BASE, SWDIO at IN_BASE+1 (bit 31 after shifting)
+.wrap

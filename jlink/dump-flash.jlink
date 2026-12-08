@@ -1,0 +1,5 @@
+Exec InhibitConnectRetries = 1
+Connect
+SaveBin flash-dump/code_flash.bin 0x00000000 0x8000
+SaveBin flash-dump/data_flash.bin 0x00500000 0x600
+Exit

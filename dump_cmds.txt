@@ -1,0 +1,10 @@
+halt
+# Dump code flash (32KB at 0x00000000)
+savebin code_flash.bin 0x00000000 0x8000
+
+# Dump data flash (1.5KB at 0x00500000)
+savebin data_flash.bin 0x00500000 0x600
+
+# Dump SRAM (4KB at 0x20000000)
+savebin sram.bin 0x20000000 0x1000
+exit

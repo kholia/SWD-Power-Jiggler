@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Database>
+  <!-- Memory map and loaders from Cmsemicon.BAT32G133B.0.3.0.pack. -->
+  <Device>
+    <ChipInfo Vendor="Cmsemicon" Name="BAT32G133B" Core="JLINK_CORE_CORTEX_M0"
+              WorkRAMAddr="0x20000000" WorkRAMSize="0x1000" />
+    <FlashBankInfo Name="Code flash" BaseAddr="0x00000000" AlwaysPresent="1">
+      <LoaderInfo Name="Default" MaxSize="0x8000" Loader="Flash/BAT32G133GC.FLM"
+                  LoaderType="FLASH_ALGO_TYPE_OPEN" />
+    </FlashBankInfo>
+    <FlashBankInfo Name="Data flash" BaseAddr="0x00500000" AlwaysPresent="1">
+      <LoaderInfo Name="Default" MaxSize="0x600" Loader="Flash/BAT32G133_DataFlash.FLM"
+                  LoaderType="FLASH_ALGO_TYPE_OPEN" />
+    </FlashBankInfo>
+  </Device>
+</Database>
